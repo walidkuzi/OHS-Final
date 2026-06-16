@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d1a" />
+  <meta name="description" content="Interactive animated MCQ quiz for Üsküdar University OHS401/OHS404 — Study and Quiz modes." />
+  <title>OHS Exam Prep — Interactive MCQ Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- animated aurora background -->
+  <div class="bg-aurora" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <button class="brand" id="brandHome" aria-label="Go to home">
+      <span class="brand-mark">⛑️</span>
+      <span class="brand-text">OHS<strong>Prep</strong></span>
+    </button>
+    <div class="topbar-actions">
+      <span class="pill pill-soft" id="bankBadge">— questions</span>
+      <button class="icon-btn" id="motionToggle" title="Toggle animations" aria-label="Toggle animations">🎞️</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ============ HOME ============ -->
+    <section class="view view-home is-active" id="view-home">
+      <div class="hero">
+        <h1 class="hero-title">Master your <span class="grad-text">OHS exam</span></h1>
+        <p class="hero-sub">Üsküdar University · OHS401 / OHS404 — Occupational Health &amp; Safety. Learn every concept, then test yourself with a fully interactive quiz.</p>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-card mode-study" data-go="study">
+          <div class="mode-icon">📚</div>
+          <h2>Study Mode</h2>
+          <p>Walk through every question with the correct answer and a clear explanation. Track what you've reviewed.</p>
+          <span class="mode-cta">Start studying →</span>
+        </button>
+        <button class="mode-card mode-quiz" data-go="quiz-config">
+          <div class="mode-icon">🎯</div>
+          <h2>Quiz Mode</h2>
+          <p>Timed, scored and interactive. Instant feedback or full exam simulation — your choice.</p>
+          <span class="mode-cta">Take a quiz →</span>
+        </button>
+      </div>
+
+      <div class="cat-overview" id="catOverview"></div>
+
+      <div class="home-foot">
+        <div class="stat" id="bestStat"><span class="stat-num">—</span><span class="stat-lbl">Best score</span></div>
+        <div class="stat" id="reviewedStat"><span class="stat-num">0%</span><span class="stat-lbl">Studied</span></div>
+        <div class="stat" id="takenStat"><span class="stat-num">0</span><span class="stat-lbl">Quizzes taken</span></div>
+      </div>
+    </section>
+
+    <!-- ============ STUDY ============ -->
+    <section class="view view-study" id="view-study">
+      <div class="view-head">
+        <button class="back-btn" data-go="home">← Home</button>
+        <h2 class="view-title">Study Mode</h2>
+      </div>
+
+      <div class="study-controls">
+        <div class="tabs" id="studyTabs"></div>
+        <div class="search-wrap">
+          <input type="search" id="studySearch" placeholder="🔍 Search questions, keywords…" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="study-progress">
+        <div class="progress-track"><div class="progress-fill" id="studyProgressFill"></div></div>
+        <span class="progress-label" id="studyProgressLabel">0 / 0 reviewed</span>
+        <button class="ghost-btn" id="resetStudy">Reset</button>
+      </div>
+
+      <div class="study-list" id="studyList"></div>
+      <p class="empty-note" id="studyEmpty" hidden>No questions match your search.</p>
+    </section>
+
+    <!-- ============ QUIZ CONFIG ============ -->
+    <section class="view view-config" id="view-quiz-config">
+      <div class="view-head">
+        <button class="back-btn" data-go="home">← Home</button>
+        <h2 class="view-title">Set up your quiz</h2>
+      </div>
+
+      <div class="config-card">
+        <div class="config-block">
+          <h3>Topics</h3>
+          <div class="chip-row" id="configCats"></div>
+        </div>
+
+        <div class="config-block">
+          <h3>Number of questions</h3>
+          <div class="chip-row" id="configCount"></div>
+        </div>
+
+        <div class="config-block">
+          <h3>Options</h3>
+          <label class="switch-row">
+            <span><strong>Exam mode</strong><small>Hide results until the end &amp; allow changing answers</small></span>
+            <span class="switch"><input type="checkbox" id="optExam" /><span class="slider"></span></span>
+          </label>
+          <label class="switch-row">
+            <span><strong>Shuffle questions</strong><small>Randomise question &amp; option order</small></span>
+            <span class="switch"><input type="checkbox" id="optShuffle" checked /><span class="slider"></span></span>
+          </label>
+          <label class="switch-row">
+            <span><strong>Timer</strong><small>Count up while you take the quiz</small></span>
+            <span class="switch"><input type="checkbox" id="optTimer" checked /><span class="slider"></span></span>
+          </label>
+        </div>
+
+        <button class="primary-btn big" id="startQuizBtn">Start quiz 🚀</button>
+        <p class="config-note" id="configNote"></p>
+      </div>
+    </section>
+
+    <!-- ============ QUIZ RUNNER ============ -->
+    <section class="view view-runner" id="view-runner">
+      <div class="runner-top">
+        <button class="back-btn ghost" id="quitQuiz">✕ Quit</button>
+        <div class="runner-meta">
+          <span class="pill" id="qCounter">1 / 10</span>
+          <span class="pill pill-time" id="qTimer" hidden>00:00</span>
+          <span class="pill pill-score" id="qScore">0 ✓</span>
+        </div>
+      </div>
+      <div class="progress-track slim"><div class="progress-fill" id="runnerProgress"></div></div>
+
+      <div class="q-stage" id="qStage"><!-- question injected here --></div>
+
+      <div class="runner-nav">
+        <button class="ghost-btn" id="prevBtn" hidden>← Back</button>
+        <button class="primary-btn" id="nextBtn" disabled>Next →</button>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section class="view view-results" id="view-results">
+      <div class="results-head">
+        <div class="score-ring" id="scoreRing">
+          <svg viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="ring-center"><span id="ringPct">0%</span><small id="ringFrac">0/0</small></div>
+        </div>
+        <h2 class="results-title" id="resultsTitle">Nice work!</h2>
+        <p class="results-sub" id="resultsSub"></p>
+      </div>
+
+      <div class="cat-breakdown" id="catBreakdown"></div>
+
+      <div class="results-actions">
+        <button class="primary-btn" id="retryWrongBtn">Retry wrong only</button>
+        <button class="ghost-btn" id="retrySameBtn">Retry same quiz</button>
+        <button class="ghost-btn" id="newQuizBtn">New quiz</button>
+      </div>
+
+      <div class="review-wrap">
+        <h3 class="review-title">Review</h3>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p>Built for OHS401 / OHS404 exam prep · Content from course answer keys. Study smart, stay safe. ⛑️</p>
+  </footer>
+
+  <script src="js/questions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
