@@ -3,31 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0d1a" />
-  <meta name="description" content="Interactive animated MCQ quiz for Üsküdar University OHS401/OHS404 — Study and Quiz modes." />
-  <title>OHS Exam Prep — Interactive MCQ Quiz</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#0e0f13" />
+  <meta name="description" content="OHS401 / OHS404 exam prep — a fast, dark, distraction-free MCQ trainer with Study and Quiz modes." />
+  <title>OHS Exam Prep — MCQ Trainer</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- animated aurora background -->
-  <div class="bg-aurora" aria-hidden="true">
-    <span class="blob blob-1"></span>
-    <span class="blob blob-2"></span>
-    <span class="blob blob-3"></span>
-  </div>
-  <canvas id="confetti" aria-hidden="true"></canvas>
-
   <header class="topbar">
     <button class="brand" id="brandHome" aria-label="Go to home">
-      <span class="brand-mark">⛑️</span>
-      <span class="brand-text">OHS<strong>Prep</strong></span>
+      <span class="brand-mark" aria-hidden="true">OHS</span>
+      <span class="brand-text">Exam&nbsp;Prep</span>
     </button>
     <div class="topbar-actions">
       <span class="pill pill-soft" id="bankBadge">— questions</span>
-      <button class="icon-btn" id="motionToggle" title="Toggle animations" aria-label="Toggle animations">🎞️</button>
     </div>
   </header>
 
@@ -35,27 +23,30 @@
     <!-- ============ HOME ============ -->
     <section class="view view-home is-active" id="view-home">
       <div class="hero">
-        <h1 class="hero-title">Master your <span class="grad-text">OHS exam</span></h1>
-        <p class="hero-sub">Üsküdar University · OHS401 / OHS404 — Occupational Health &amp; Safety. Learn every concept, then test yourself with a fully interactive quiz.</p>
+        <span class="hero-eyebrow">Üsküdar University · OHS401 / OHS404</span>
+        <h1 class="hero-title">Occupational Health &amp; Safety<br /><span class="accent-text">exam trainer</span></h1>
+        <p class="hero-sub">Learn every concept with worked explanations, then test yourself with a fast, scored quiz. No clutter, no waiting.</p>
       </div>
 
       <div class="mode-grid">
-        <button class="mode-card mode-study" data-go="study">
-          <div class="mode-icon">📚</div>
-          <h2>Study Mode</h2>
-          <p>Walk through every question with the correct answer and a clear explanation. Track what you've reviewed.</p>
+        <button class="mode-card" data-go="study">
+          <span class="mode-kicker">Mode 01</span>
+          <h2>Study</h2>
+          <p>Read through every question with the correct answer and a clear explanation. Track what you've reviewed.</p>
           <span class="mode-cta">Start studying →</span>
         </button>
-        <button class="mode-card mode-quiz" data-go="quiz-config">
-          <div class="mode-icon">🎯</div>
-          <h2>Quiz Mode</h2>
-          <p>Timed, scored and interactive. Instant feedback or full exam simulation — your choice.</p>
+        <button class="mode-card mode-card--accent" data-go="quiz-config">
+          <span class="mode-kicker">Mode 02</span>
+          <h2>Quiz</h2>
+          <p>Scored and interactive. Instant feedback or a full exam simulation — your call.</p>
           <span class="mode-cta">Take a quiz →</span>
         </button>
       </div>
 
+      <div class="section-label">Topics</div>
       <div class="cat-overview" id="catOverview"></div>
 
+      <div class="section-label">Your progress</div>
       <div class="home-foot">
         <div class="stat" id="bestStat"><span class="stat-num">—</span><span class="stat-lbl">Best score</span></div>
         <div class="stat" id="reviewedStat"><span class="stat-num">0%</span><span class="stat-lbl">Studied</span></div>
@@ -67,20 +58,20 @@
     <section class="view view-study" id="view-study">
       <div class="view-head">
         <button class="back-btn" data-go="home">← Home</button>
-        <h2 class="view-title">Study Mode</h2>
+        <h2 class="view-title">Study</h2>
       </div>
 
       <div class="study-controls">
         <div class="tabs" id="studyTabs"></div>
         <div class="search-wrap">
-          <input type="search" id="studySearch" placeholder="🔍 Search questions, keywords…" autocomplete="off" />
+          <input type="search" id="studySearch" placeholder="Search questions, keywords…" autocomplete="off" />
         </div>
       </div>
 
       <div class="study-progress">
         <div class="progress-track"><div class="progress-fill" id="studyProgressFill"></div></div>
         <span class="progress-label" id="studyProgressLabel">0 / 0 reviewed</span>
-        <button class="ghost-btn" id="resetStudy">Reset</button>
+        <button class="ghost-btn sm" id="resetStudy">Reset</button>
       </div>
 
       <div class="study-list" id="studyList"></div>
@@ -121,7 +112,7 @@
           </label>
         </div>
 
-        <button class="primary-btn big" id="startQuizBtn">Start quiz 🚀</button>
+        <button class="primary-btn big" id="startQuizBtn">Start quiz</button>
         <p class="config-note" id="configNote"></p>
       </div>
     </section>
@@ -133,7 +124,7 @@
         <div class="runner-meta">
           <span class="pill" id="qCounter">1 / 10</span>
           <span class="pill pill-time" id="qTimer" hidden>00:00</span>
-          <span class="pill pill-score" id="qScore">0 ✓</span>
+          <span class="pill pill-score" id="qScore">0 correct</span>
         </div>
       </div>
       <div class="progress-track slim"><div class="progress-fill" id="runnerProgress"></div></div>
@@ -156,7 +147,7 @@
           </svg>
           <div class="ring-center"><span id="ringPct">0%</span><small id="ringFrac">0/0</small></div>
         </div>
-        <h2 class="results-title" id="resultsTitle">Nice work!</h2>
+        <h2 class="results-title" id="resultsTitle">Results</h2>
         <p class="results-sub" id="resultsSub"></p>
       </div>
 
@@ -176,10 +167,10 @@
   </main>
 
   <footer class="site-foot">
-    <p>Built for OHS401 / OHS404 exam prep · Content from course answer keys. Study smart, stay safe. ⛑️</p>
+    <p>OHS401 / OHS404 exam prep · Content from course answer keys.</p>
   </footer>
 
-  <script src="js/questions.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/questions.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>

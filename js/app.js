@@ -58,11 +58,6 @@
   });
   $("#brandHome").addEventListener("click", () => go("home"));
 
-  /* ---------- motion toggle ---------- */
-  $("#motionToggle").addEventListener("click", () => {
-    document.body.classList.toggle("no-motion");
-  });
-
   /* =========================================================
      HOME
      ========================================================= */
@@ -72,11 +67,11 @@
     const ov = $("#catOverview");
     ov.innerHTML = catList()
       .map(
-        (c) => `<div class="cat-tile" style="border-color:${hexA(c.accent, .35)}">
+        (c) => `<div class="cat-tile">
           <div class="cat-ic">${c.icon}</div>
           <h4>${c.name}</h4>
           <p>${c.blurb}</p>
-          <div class="cat-count" style="color:${c.accent}">${countIn(c.id)} questions</div>
+          <div class="cat-count">${countIn(c.id)} questions</div>
         </div>`
       )
       .join("");
@@ -86,10 +81,6 @@
     const reviewed = Object.keys(store.reviewed).filter((k) => store.reviewed[k]).length;
     $("#reviewedStat .stat-num").textContent = Math.round((reviewed / total) * 100) + "%";
     $("#takenStat .stat-num").textContent = store.taken;
-  }
-  function hexA(hex, a) {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
   }
 
   /* =========================================================
@@ -137,7 +128,7 @@
           .join("");
         return `<article class="study-card ${reviewed ? "reviewed" : ""}" data-id="${q.id}">
           <div class="sc-head js-toggle">
-            <span class="sc-tag" style="color:${cat.accent}">${cat.icon} ${q.source}</span>
+            <span class="sc-tag">${cat.icon} ${q.source}</span>
             <span class="sc-q">${escapeHtml(q.question)}</span>
             <span class="sc-chevron">▾</span>
           </div>
@@ -372,7 +363,7 @@
     })();
 
     $("#qStage").innerHTML = `<div class="q-card">
-      <div class="q-source" style="color:${cat.accent}">${cat.icon} ${cat.name} · ${q.source}</div>
+      <div class="q-source">${cat.icon} ${cat.name} · ${q.source}</div>
       <h3 class="q-text">${escapeHtml(q.question)}</h3>
       <div class="opt-list">${optsHtml}</div>
       ${fbHtml}
@@ -397,9 +388,7 @@
     it.answer = disp;
 
     if (!exam) {
-      const correct = it.order[disp] === it.ref.answerIndex;
       renderQuestion();
-      if (correct) confettiBurst(0.55);
     } else {
       // just mark selection
       $$("#qStage .opt").forEach((o) => o.classList.remove("selected"));
@@ -410,10 +399,8 @@
   $("#nextBtn").addEventListener("click", () => {
     if (!quiz) return;
     if (quiz.idx === quiz.items.length - 1) return finishQuiz();
-    const card = $("#qStage .q-card");
-    if (card) card.classList.add("out");
     quiz.idx++;
-    setTimeout(renderQuestion, document.body.classList.contains("no-motion") ? 0 : 180);
+    renderQuestion();
   });
   $("#prevBtn").addEventListener("click", () => {
     if (!quiz || quiz.idx === 0) return;
@@ -448,23 +435,18 @@
   }
 
   function renderResults(items, correct, total, pct) {
-    // ring
+    // ring (single subtle CSS-driven fill)
     const ring = $("#ringFg");
     const C = 327;
-    ring.style.strokeDashoffset = C;
     ring.style.stroke = pct >= PASS_MARK ? "var(--good)" : pct >= 50 ? "var(--warn)" : "var(--bad)";
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => { ring.style.strokeDashoffset = C - (C * pct) / 100; })
-    );
-    animateNumber($("#ringPct"), pct, "%");
+    ring.style.strokeDashoffset = C - (C * pct) / 100;
+    $("#ringPct").textContent = pct + "%";
     $("#ringFrac").textContent = `${correct}/${total}`;
 
     const passed = pct >= PASS_MARK;
-    $("#resultsTitle").textContent = pct === 100 ? "Perfect score! 🏆" : passed ? "You passed! 🎉" : "Keep going 💪";
+    $("#resultsTitle").textContent = pct === 100 ? "Perfect score" : passed ? "You passed" : "Keep going";
     const time = quiz.cfg.timer ? ` · ${fmtTime(quiz.seconds)}` : "";
     $("#resultsSub").textContent = `${correct} of ${total} correct${time}${store.best === pct ? " · new best!" : ""}`;
-
-    if (passed) confettiBurst(1, true);
 
     // category breakdown
     const byCat = {};
@@ -480,8 +462,8 @@
         const d = byCat[cid];
         const p = Math.round((d.correct / d.total) * 100);
         return `<div class="cb-row">
-          <div class="cb-top"><span>${cat.icon} <b>${cat.short}</b></span><span>${d.correct}/${d.total} · ${p}%</span></div>
-          <div class="progress-track slim"><div class="progress-fill" style="width:${p}%;background:linear-gradient(90deg,${cat.accent},${cat.accent})"></div></div>
+          <div class="cb-top"><span>${cat.icon} <b>${cat.short}</b></span><span class="cb-val">${d.correct}/${d.total} · ${p}%</span></div>
+          <div class="progress-track slim"><div class="progress-fill" style="width:${p}%"></div></div>
         </div>`;
       })
       .join("");
@@ -508,66 +490,6 @@
     $("#retryWrongBtn").onclick = () => startQuiz(quiz.cfg, wrongRefs);
     $("#retrySameBtn").onclick = () => startQuiz(quiz.cfg, items.map((it) => it.ref));
     $("#newQuizBtn").onclick = () => { buildConfig(); go("quiz-config"); };
-  }
-
-  function animateNumber(el, to, suffix) {
-    if (document.body.classList.contains("no-motion")) { el.textContent = to + (suffix || ""); return; }
-    const dur = 900, start = performance.now();
-    function step(now) {
-      const t = Math.min(1, (now - start) / dur);
-      const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = Math.round(to * eased) + (suffix || "");
-      if (t < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
-  /* =========================================================
-     CONFETTI (no dependency)
-     ========================================================= */
-  const cvs = $("#confetti");
-  const ctx = cvs.getContext("2d");
-  let confParticles = [];
-  let confRaf = null;
-  function resizeCanvas() { cvs.width = innerWidth; cvs.height = innerHeight; }
-  resizeCanvas();
-  addEventListener("resize", resizeCanvas);
-
-  function confettiBurst(scale = 1, big = false) {
-    if (document.body.classList.contains("no-motion")) return;
-    const colors = ["#7c83ff", "#4dd4ac", "#ff6bd6", "#ffcc66", "#34d399"];
-    const n = Math.round((big ? 140 : 36) * scale);
-    const ox = big ? innerWidth / 2 : innerWidth / 2;
-    const oy = big ? innerHeight * 0.32 : innerHeight * 0.45;
-    for (let i = 0; i < n; i++) {
-      const ang = big ? Math.random() * Math.PI * 2 : -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
-      const sp = (big ? 6 : 5) + Math.random() * (big ? 9 : 6);
-      confParticles.push({
-        x: ox, y: oy,
-        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - (big ? 2 : 4),
-        g: 0.18 + Math.random() * 0.1,
-        s: 5 + Math.random() * 6,
-        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
-        color: colors[(Math.random() * colors.length) | 0],
-        life: 0, max: 90 + Math.random() * 40,
-      });
-    }
-    if (!confRaf) confRaf = requestAnimationFrame(confStep);
-  }
-  function confStep() {
-    ctx.clearRect(0, 0, cvs.width, cvs.height);
-    confParticles = confParticles.filter((p) => p.life < p.max);
-    confParticles.forEach((p) => {
-      p.life++; p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.vx *= 0.99;
-      ctx.save();
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
-      ctx.restore();
-    });
-    if (confParticles.length) confRaf = requestAnimationFrame(confStep);
-    else { ctx.clearRect(0, 0, cvs.width, cvs.height); confRaf = null; }
   }
 
   /* =========================================================
